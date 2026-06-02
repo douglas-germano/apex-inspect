@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @page { size: A4; margin: 22mm 18mm; }
+      body { color: #171717; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.45; }
+      header { border-bottom: 2px solid #111; margin-bottom: 22px; padding-bottom: 14px; }
+      h1 { font-size: 22px; margin: 0 0 4px; text-transform: uppercase; }
+      h2 { border-bottom: 1px solid #d4d4d4; font-size: 15px; margin-top: 24px; padding-bottom: 6px; }
+      table { border-collapse: collapse; margin: 10px 0; width: 100%; }
+      th, td { border: 1px solid #d4d4d4; padding: 7px; text-align: left; vertical-align: top; }
+      th { background: #f5f5f5; width: 28%; }
+      .meta { color: #555; font-size: 11px; }
+      .conclusion { border: 2px solid #111; font-size: 14px; font-weight: 700; padding: 12px; text-transform: uppercase; }
+      .signature { margin-top: 42px; text-align: center; }
+      .line { border-top: 1px solid #111; margin: 32px auto 8px; width: 260px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Apex Engenharia</h1>
+      <div>Laudo técnico de inspeção e conformidade normativa</div>
+      <div class="meta">Laudo {{ report_number }} | Emissão: {{ inspection.inspection_date.strftime("%d/%m/%Y") }}</div>
+    </header>
+
+    <h2>Empresa Cliente</h2>
+    <table>
+      <tr><th>Razão social</th><td>{{ inspection.company.legal_name }}</td></tr>
+      <tr><th>CNPJ</th><td>{{ inspection.company.cnpj or "-" }}</td></tr>
+      <tr><th>Endereço</th><td>{{ inspection.company.address or "-" }} - {{ inspection.company.city or "" }}/{{ inspection.company.state or "" }}</td></tr>
+      <tr><th>Responsável</th><td>{{ inspection.company.responsible or "-" }}</td></tr>
+    </table>
+
+    <h2>Equipamento</h2>
+    <table>
+      <tr><th>Nome</th><td>{{ inspection.equipment.name }}</td></tr>
+      <tr><th>Tipo</th><td>{{ inspection.equipment.type }}</td></tr>
+      <tr><th>Fabricante / Modelo</th><td>{{ inspection.equipment.manufacturer or "-" }} / {{ inspection.equipment.model or "-" }}</td></tr>
+      <tr><th>Número de série</th><td>{{ inspection.equipment.serial_number or "-" }}</td></tr>
+      <tr><th>Patrimônio</th><td>{{ inspection.equipment.asset_tag or "-" }}</td></tr>
+      <tr><th>Norma aplicável</th><td>{{ inspection.equipment.applicable_standard or "-" }}</td></tr>
+    </table>
+
+    <h2>Inspeção</h2>
+    <table>
+      <tr><th>Tipo</th><td>{{ inspection.inspection_type }}</td></tr>
+      <tr><th>Data</th><td>{{ inspection.inspection_date.strftime("%d/%m/%Y") }}</td></tr>
+      <tr><th>Inspetor</th><td>{{ inspection.inspector.name }}</td></tr>
+      <tr><th>Engenheiro responsável</th><td>{{ inspection.engineer.name if inspection.engineer else "-" }}</td></tr>
+      <tr><th>ART</th><td>{{ inspection.art_number or "-" }}</td></tr>
+    </table>
+
+    <h2>Descrição Técnica</h2>
+    <p>{{ inspection.technical_description or "Sem descrição técnica registrada." }}</p>
+
+    <h2>Checklist</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Resultado</th><th>Observação</th></tr></thead>
+      <tbody>
+        {% for answer in inspection.checklist_answers %}
+        <tr>
+          <td>{{ answer.item.requirement }}</td>
+          <td>{{ answer.answer }}</td>
+          <td>{{ answer.notes or "-" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">Nenhuma resposta de checklist registrada.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Não Conformidades</h2>
+    <p>{{ inspection.non_conformities or "Não foram registradas não conformidades." }}</p>
+
+    <h2>Recomendações</h2>
+    <p>{{ inspection.recommendations or "Sem recomendações adicionais." }}</p>
+
+    <h2>Conclusão</h2>
+    <div class="conclusion">{{ inspection.conclusion or "Sem conclusão" }}</div>
+
+    <div class="signature">
+      <div class="line"></div>
+      <div>{{ inspection.engineer.name if inspection.engineer else issued_by.name }}</div>
+      <div>Responsável técnico</div>
+    </div>
+  </body>
+</html>
