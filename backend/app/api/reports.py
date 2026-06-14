@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import ensure_company_scope, get_current_user
 from app.db.session import get_db
+from app.services.audit_service import record_audit
 from app.models.enums import UserRole
 from app.models.inspection import Inspection
 from app.models.report import Report
@@ -42,11 +43,20 @@ def get_report(report_id: int, db: Session = Depends(get_db), user: User = Depen
 
 
 @router.get("/{report_id}/download")
-def download_report(report_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def download_report(report_id: int, request: Request, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     report = db.scalar(select(Report).where(Report.id == report_id).options(joinedload(Report.inspection)))
     if not report or not report.pdf_path:
         raise HTTPException(status_code=404, detail="PDF não encontrado")
     ensure_company_scope(user, report.inspection.company_id)
+    record_audit(
+        db,
+        action="report.download",
+        actor=user,
+        entity="report",
+        entity_id=report.id,
+        description=f"Download do laudo {report.report_number}",
+        request=request,
+    )
     path = Path(report.pdf_path)
     if not path.exists():
         raise HTTPException(status_code=404, detail="Arquivo não encontrado no armazenamento")

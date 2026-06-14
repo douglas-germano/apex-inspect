@@ -6,6 +6,29 @@ export type User = {
   email: string;
   role: Role;
   company_id?: number | null;
+  consent_given_at?: string | null;
+  privacy_policy_version?: string | null;
+  anonymized_at?: string | null;
+};
+
+export type PrivacyInfo = {
+  controller: string;
+  dpo_name: string;
+  dpo_email: string;
+  privacy_policy_version: string;
+  purpose: string;
+  legal_basis: string;
+  retention_months: number;
+  rights: string[];
+};
+
+export type DataExport = {
+  gerado_em: string;
+  titular: Record<string, unknown>;
+  finalidade_do_tratamento: string;
+  base_legal: string;
+  inspecoes_vinculadas: Record<string, unknown>[];
+  encarregado_dpo: { nome: string; email: string };
 };
 
 export type Company = {

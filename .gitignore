@@ -33,6 +33,7 @@ node_modules/
 frontend/.next/
 frontend/out/
 frontend/.vercel
+frontend/*.tsbuildinfo
 
 # IDE
 .DS_Store
