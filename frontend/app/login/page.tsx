@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const API_PREFIX = "/api/v1";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("admin@apexengenharia.com.br");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   async function login(event: React.FormEvent) {
@@ -47,6 +48,10 @@ export default function LoginPage() {
         </div>
         {error ? <p className="error">{error}</p> : null}
         <button className="button" style={{ marginTop: 18, width: "100%", justifyContent: "center" }}>Entrar</button>
+        <p className="page-subtitle" style={{ marginTop: 18, fontSize: 12 }}>
+          Ao acessar, você concorda com o tratamento dos seus dados pessoais conforme a{" "}
+          <Link href="/privacidade">Política de Privacidade</Link> (LGPD - Lei 13.709/2018).
+        </p>
       </form>
     </main>
   );

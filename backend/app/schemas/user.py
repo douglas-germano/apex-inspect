@@ -31,3 +31,6 @@ class UserUpdate(ORMModel):
 class UserRead(UserBase):
     id: int
     created_at: datetime
+    consent_given_at: datetime | None = None
+    privacy_policy_version: str | None = None
+    anonymized_at: datetime | None = None

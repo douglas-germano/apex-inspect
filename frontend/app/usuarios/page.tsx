@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, UserX } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/Badge";
 import { EntityModal } from "@/components/EntityModal";
@@ -40,6 +40,16 @@ export default function UsersPage() {
     setModalOpen(true);
   }
 
+  async function anonymize(item: User) {
+    const ok = window.confirm(
+      `Anonimizar "${item.name}"? Esta ação atende ao direito de eliminação (LGPD Art. 18) e é irreversível. ` +
+        "Os dados pessoais serão removidos; registros de laudos vinculados são preservados de forma anonimizada."
+    );
+    if (!ok) return;
+    await api(`/privacy/users/${item.id}/anonymize`, { method: "POST" });
+    await load();
+  }
+
   return (
     <RequireAuth>
       <AppShell title="Usuários" subtitle="Perfis de acesso operacional e portal do cliente.">
@@ -54,7 +64,7 @@ export default function UsersPage() {
           <div className="table-wrap">
             <table>
               <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Empresa</th><th>Ações</th></tr></thead>
-              <tbody>{items.map((item) => <tr key={item.id}><td>{item.name}</td><td>{item.email}</td><td><Badge value={item.role} /></td><td>{item.company_id || "-"}</td><td><button className="button secondary" type="button" onClick={() => openEdit(item)}><Pencil size={15} />Editar</button></td></tr>)}</tbody>
+              <tbody>{items.map((item) => <tr key={item.id}><td>{item.name}</td><td>{item.email}</td><td><Badge value={item.role} /></td><td>{item.company_id || "-"}</td><td style={{ display: "flex", gap: 8 }}><button className="button secondary" type="button" onClick={() => openEdit(item)} disabled={!!item.anonymized_at}><Pencil size={15} />Editar</button>{item.anonymized_at ? <Badge value="anonimizado" /> : <button className="button secondary" type="button" onClick={() => anonymize(item)} title="Anonimizar (LGPD Art. 18)"><UserX size={15} />Anonimizar</button>}</td></tr>)}</tbody>
             </table>
           </div>
         </div>

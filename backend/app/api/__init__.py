@@ -2,10 +2,11 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api import auth, checklists, companies, dashboard, equipment, inspections, reports, users
+from app.api import auth, checklists, companies, dashboard, equipment, inspections, privacy, reports, users
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
+api_router.include_router(privacy.router)
 api_router.include_router(users.router)
 api_router.include_router(companies.router)
 api_router.include_router(equipment.router)

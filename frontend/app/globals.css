@@ -142,6 +142,20 @@ body.modal-open { overflow: hidden; }
   border-color: rgba(199, 206, 216, .55);
   color: #fff;
 }
+.sidebar-privacy {
+  align-items: center;
+  color: #a3aab6;
+  display: flex;
+  font-size: 12px;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 8px;
+  padding: 6px;
+  text-decoration: none;
+}
+.sidebar-privacy:hover {
+  color: #fff;
+}
 .main {
   display: grid;
   grid-template-rows: auto 1fr;
